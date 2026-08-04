@@ -306,3 +306,102 @@ class PostgresRepo:
             rows = await conn.fetch(query, status)
             
             return [dict(row) for row in rows]
+
+    async def get_klines_as_polars(self, symbol: str, timeframe: str) -> pl.DataFrame:
+        """
+        Obtém dados de klines do PostgreSQL e retorna como DataFrame Polars.
+        Otimizado para leitura de grandes volumes de dados.
+        """
+        try:
+            import polars as pl
+        except ImportError:
+            logger.error("Polars not installed")
+            raise
+
+        table_name = f"klines_{timeframe}"
+        query = f"""
+            SELECT open_time, open, high, low, close, volume, quote_volume, trades
+            FROM {table_name}
+            WHERE symbol = $1
+            ORDER BY open_time ASC
+        """
+        
+        if not self.pool:
+            raise RuntimeError("Database connection not established")
+            
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(query, symbol)
+            
+            if not rows:
+                return pl.DataFrame()
+            
+            # Converter para lista de dicionários e depois para Polars
+            data = [dict(row) for row in rows]
+            df = pl.DataFrame(data)
+            
+            # Garantir tipos corretos
+            df = df.with_columns([
+                pl.col("open_time").cast(pl.Int64),
+                pl.col("open").cast(pl.Float64),
+                pl.col("high").cast(pl.Float64),
+                pl.col("low").cast(pl.Float64),
+                pl.col("close").cast(pl.Float64),
+                pl.col("volume").cast(pl.Float64),
+                pl.col("quote_volume").cast(pl.Float64),
+                pl.col("trades").cast(pl.Int64),
+            ])
+            
+            return df
+
+    async def update_bbands_records(
+        self, table_name: str, records: List[Dict[str, Any]]
+    ) -> int:
+        """
+        Atualiza em lote as colunas de Bollinger Bands (bb_upper, bb_middle, bb_lower, bb_width).
+        Usa UNNEST para bulk update eficiente.
+        """
+        if not records:
+            return 0
+
+        if not self.pool:
+            raise RuntimeError("Database connection not established")
+
+        # Extrair arrays de dados para UNNEST
+        symbols = [r["symbol"] for r in records]
+        open_times = [r["open_time"] for r in records]
+        bb_uppers = [float(r["bb_upper"]) if r.get("bb_upper") is not None else None for r in records]
+        bb_middles = [float(r["bb_middle"]) if r.get("bb_middle") is not None else None for r in records]
+        bb_lowers = [float(r["bb_lower"]) if r.get("bb_lower") is not None else None for r in records]
+        bb_widths = [float(r["bb_width"]) if r.get("bb_width") is not None else None for r in records]
+
+        query = f"""
+            UPDATE {table_name} AS t
+            SET 
+                bb_upper = u.bb_upper,
+                bb_middle = u.bb_middle,
+                bb_lower = u.bb_lower,
+                bb_width = u.bb_width
+            FROM UNNEST(
+                $1::TEXT[], 
+                $2::BIGINT[], 
+                $3::NUMERIC[], 
+                $4::NUMERIC[], 
+                $5::NUMERIC[], 
+                $6::NUMERIC[]
+            ) AS u(symbol, open_time, bb_upper, bb_middle, bb_lower, bb_width)
+            WHERE t.symbol = u.symbol AND t.open_time = u.open_time
+        """
+        
+        async with self.pool.acquire() as conn:
+            result = await conn.execute(
+                query,
+                symbols,
+                open_times,
+                bb_uppers,
+                bb_middles,
+                bb_lowers,
+                bb_widths
+            )
+            # Retorna número de linhas afetadas (formato "UPDATE X")
+            parts = result.split()
+            return int(parts[1]) if len(parts) > 1 else 0
