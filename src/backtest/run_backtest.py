@@ -9,6 +9,13 @@ Uso:
 
 Ou:
     python -m src.backtest.run_backtest --symbol ETHUSDT --days 7
+    
+Métricas calculadas:
+    - P&L Total e Percentual
+    - Win Rate (% de trades lucrativos)
+    - Drawdown Máximo
+    - Sharpe Ratio (anualizado)
+    - Ordens bloqueadas pelo Circuit Breaker
 """
 
 import argparse
