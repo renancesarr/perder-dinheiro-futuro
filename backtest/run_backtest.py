@@ -208,7 +208,7 @@ def load_sample_data(symbol: str, days: int):
 
 def run_backtest(args):
     """Executa o backtest com os argumentos fornecidos."""
-    from src.backtest.engine import BacktestEngine
+    from backtest.engine import BacktestEngine
     
     # Parse datas
     start_date = None

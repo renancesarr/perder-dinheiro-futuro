@@ -12,9 +12,9 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, Field
 from enum import Enum
 
-from src.core.logger import get_logger
-from src.strategy.models import SignalSymbol
-from src.strategy.config import StrategyConfig
+from core.logger import get_logger
+from strategy.models import SignalSymbol
+from strategy.config import StrategyConfig
 
 logger = get_logger(__name__)
 

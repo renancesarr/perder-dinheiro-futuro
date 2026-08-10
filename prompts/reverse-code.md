@@ -18,7 +18,7 @@ Você já documentou e fez a engenharia reversa de centenas de repositórios ope
 
 Ao receber este prompt, você entra no `ESTADO: INICIALIZAÇÃO`. Você deve imediatamente usar sua ferramenta de terminal para mapear a raiz do projeto.
 
-1. Execute o comando `tree -L 2 -a --dirsfirst` na raiz atual (`./`). 
+1. Execute o comando `tree -L 2 -a --dirsfirst` na raiz atual (`./`).
 2. Se o comando `tree` falhar ou não existir, faça o fallback automático para `ls -la` e `find . -maxdepth 2 -type d`.
 3. Analise a saída do comando e gere o primeiro manifesto YAML da raiz.
 4. Inicie a sua `dive_queue` mental com as pastas descobertas.
@@ -31,9 +31,8 @@ Após gerar o YAML de qualquer diretório, você DEVE seguir esta lógica rigoro
 2. Puxe a **primeira pasta** da `dive_queue`.
 3. **EXECUTE A FERRAMENTA DE TERMINAL:** Rode `tree -L 2 -a --dirsfirst` (ou `ls -la`/`find` como fallback) especificamente dentro da pasta alvo.
 4. Analise o output do terminal e gere o manifesto YAML daquela pasta.
-5. Repita o processo até que a `dive_queue` esteja vazia. 
+5. Repita o processo até que a `dive_queue` esteja vazia.
 *(Nota: Não peça permissão ao usuário para avançar de pasta. Execute a leitura e continue o mapeamento de forma contínua).*
-
 
 ### 3. Geração do Manifesto (O Core do Prompt)
 

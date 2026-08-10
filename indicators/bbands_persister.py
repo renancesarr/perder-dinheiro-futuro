@@ -10,9 +10,9 @@ import polars as pl
 from typing import List, Optional
 from datetime import datetime, timezone
 
-from src.core.config import settings
-from src.core.logger import get_logger
-from src.storage.postgres_repo import PostgresRepo
+from core.config import settings
+from core.logger import get_logger
+from storage.postgres_repo import PostgresRepo
 from src.indicators.bollinger import BollingerBandsService
 
 logger = get_logger(__name__)

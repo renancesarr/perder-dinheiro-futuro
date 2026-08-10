@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 import logging
 
-from src.strategy.entry_engine import (
+from strategy.entry_engine import (
     EntryTriggerEngine,
     BBData,
     KlineStats,

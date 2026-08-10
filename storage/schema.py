@@ -4,8 +4,8 @@ Creates tables: active_symbols, klines_5m, klines_1h, klines_1d
 """
 import asyncio
 import asyncpg
-from src.core.config import settings
-from src.core.logger import get_logger
+from core.config import settings
+from core.logger import get_logger
 
 logger = get_logger()
 

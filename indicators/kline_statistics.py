@@ -19,9 +19,9 @@ import duckdb
 import asyncpg
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
-from src.core.logger import get_logger
-from src.core.config import settings
-from src.storage.postgres_repo import PostgresRepo
+from core.logger import get_logger
+from core.config import settings
+from storage.postgres_repo import PostgresRepo
 
 logger = get_logger(__name__)
 
